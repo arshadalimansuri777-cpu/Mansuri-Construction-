@@ -85,7 +85,8 @@ td.r,th.r{text-align:right}
 
   <!-- PROJECTS -->
   <section id="tab-projects" class="tab">
-    <div class="glass"><h2>Projects</h2><div class="muted">Chal rahe kaam ki list</div><div id="projList"></div></div>
+    <div class="glass"><h2>Projects</h2><div class="muted">Chal rahe kaam ki list. Project pe tap karo — is hafte kaun se workers, kitne din, kitna kharcha, pura khul jayega.</div><div id="projList"></div></div>
+    <div id="projectDetail"></div>
     <div class="glass">
       <h2>Naya Project</h2>
       <label>Project ka naam *</label><input id="pName" placeholder="Jaise: ABC Building, Gangapur Road">
@@ -169,7 +170,7 @@ function render(){
 
   $('projList').innerHTML=db.projects.length?db.projects.map(p=>{
     const count=Object.values(db.attendance).reduce((s,day)=>s+Object.values(day).filter(x=>x.projectId===p.id&&x.status==='P').length,0);
-    return `<div class="row"><div class="avatar">🏢</div><div class="grow"><div class="name">${esc(p.name)}</div><div class="small">${esc(p.loc||'')}${p.loc?' • ':''}Total present-days: ${count}</div></div><button class="del" onclick="delProject('${p.id}')">🗑</button></div>`;
+    return `<div class="row weekrow" onclick="openProject('${p.id}')"><div class="avatar">🏢</div><div class="grow"><div class="name">${esc(p.name)}</div><div class="small">${esc(p.loc||'')}${p.loc?' • ':''}Total present-days: ${count}</div></div><div class="small" style="font-weight:700;color:#0b5ed7">detail ›</div><button class="del" onclick="event.stopPropagation();delProject('${p.id}')">🗑</button></div>`;
   }).join(''):`<div class="empty"><div class="big">🏢</div>Abhi koi project nahi hai.<br>Neeche se pehla project add karo.</div>`;
 
   $('wCount').textContent=db.workers.length?`Total ${db.workers.length} workers`:'';
@@ -209,7 +210,51 @@ function addProject(){
   db.projects.push({id:uid(),name,loc:$('pLoc').value.trim()});save();
   $('pName').value='';$('pLoc').value='';render();toast('Project add ho gaya ✓');
 }
-function delProject(id){if(!confirm('Ye project delete kar dein? Purani attendance me naam hat jayega.'))return;db.projects=db.projects.filter(p=>p.id!==id);save();render()}
+function delProject(id){if(!confirm('Ye project delete kar dein? Purani attendance me naam hat jayega.'))return;db.projects=db.projects.filter(p=>p.id!==id);save();$('projectDetail').innerHTML='';render()}
+let projWeekStart=null;
+function openProject(id,startStr){
+  const p=db.projects.find(x=>x.id===id);if(!p)return;
+  projWeekStart=startStr||weekStart(todayStr()).toISOString().slice(0,10);
+  const start=new Date(projWeekStart+'T00:00:00');const end=new Date(start);end.setDate(end.getDate()+6);
+  const prev=new Date(start);prev.setDate(prev.getDate()-7);const next=new Date(start);next.setDate(next.getDate()+7);
+  const perWorker={};let totalDays=0,totalAmount=0;
+  for(let i=0;i<7;i++){const d=new Date(start);d.setDate(d.getDate()+i);const ds=d.toISOString().slice(0,10);
+    const day=db.attendance[ds]||{};
+    Object.entries(day).forEach(([wid,rec])=>{
+      if(rec.status!=='P'||rec.projectId!==id)return;
+      const w=db.workers.find(x=>x.id===wid);if(!w)return;
+      perWorker[wid]=perWorker[wid]||{worker:w,days:[],amount:0};
+      perWorker[wid].days.push(d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}));
+      perWorker[wid].amount+=Number(w.amount||0);totalDays++;totalAmount+=Number(w.amount||0);
+    });}
+  const rows=Object.values(perWorker).sort((a,b)=>a.worker.name.localeCompare(b.worker.name));
+  $('projectDetail').innerHTML=`<div class="glass"><h2>🏢 ${esc(p.name)}</h2>
+  ${p.loc?`<div class="muted">${esc(p.loc)}</div>`:''}
+  <div class="datebar" style="margin:12px 0">
+    <button onclick="openProject('${id}','${prev.toISOString().slice(0,10)}')">‹</button>
+    <div class="grow" style="text-align:center;font-weight:800">${fmt(start)} – ${fmt(end)}<div class="small">Thursday – Wednesday</div></div>
+    <button onclick="openProject('${id}','${next.toISOString().slice(0,10)}')">›</button>
+  </div>
+  ${rows.length?`<div class="muted" style="margin-bottom:6px">Is hafte is project pe <b>${rows.length} workers</b> aaye, total <b>${totalDays} worker-days</b></div>
+  <table><tr><th>Worker</th><th class="r">Din</th><th class="r">Kharcha</th></tr>
+  ${rows.map(r=>`<tr><td><b>${esc(r.worker.name)}</b><div class="small">${inr(r.worker.amount)}/din<br>${r.days.join(', ')}</div></td><td class="r">${r.days.length} din</td><td class="r"><b>${inr(r.amount)}</b></td></tr>`).join('')}
+  <tr><td class="total">Project ka Total Kharcha</td><td class="r total">${totalDays} din</td><td class="r total">${inr(totalAmount)}</td></tr></table>
+  <button class="btn primary" style="margin-top:16px" onclick="shareProject('${id}','${projWeekStart}')">📤 WhatsApp pe Project Report Bhejo</button>`
+  :`<div class="empty"><div class="big">🏢</div>Is hafte is project pe koi worker present nahi hua.<br>Workers tab se P lagakar ye project choose karo.</div>`}
+  </div>`;
+  $('projectDetail').scrollIntoView({behavior:'smooth'});
+}
+function shareProject(id,startStr){
+  const p=db.projects.find(x=>x.id===id);const start=new Date(startStr+'T00:00:00');const end=new Date(start);end.setDate(end.getDate()+6);
+  const perWorker={};let total=0;
+  for(let i=0;i<7;i++){const d=new Date(start);d.setDate(d.getDate()+i);const day=db.attendance[d.toISOString().slice(0,10)]||{};
+    Object.entries(day).forEach(([wid,rec])=>{if(rec.status!=='P'||rec.projectId!==id)return;const w=db.workers.find(x=>x.id===wid);if(!w)return;
+      perWorker[wid]=perWorker[wid]||{name:w.name,days:0,amount:0};perWorker[wid].days++;perWorker[wid].amount+=Number(w.amount||0);total+=Number(w.amount||0);});}
+  let text=`*Mansuri Construction — Project Report*\n🏢 ${p.name}\n${fmt(start)} – ${fmt(end)} (Thursday–Wednesday)\n\n`;
+  Object.values(perWorker).forEach(r=>{text+=`${r.name}: ${r.days} din = ${inr(r.amount)}\n`});
+  text+=`\n*Project ka Total Kharcha: ${inr(total)}*`;
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
 
 function saveWorker(){
   const name=$('wName').value.trim(),amount=Number($('wAmount').value);
