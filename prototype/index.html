@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>WorkerBook — Attendance App (Design Preview)</title>
-<meta name="theme-color" content="#0a6cff"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<title>WorkerBook — Workers Attendance App</title>
+<meta name="description" content="WorkerBook: roz ki worker attendance, projects aur Thursday-Wednesday weekly report.">
+<meta name="theme-color" content="#0a6cff"><link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;color:#0b1b33;background:radial-gradient(900px 500px at 15% -10%,#bfe0ff,transparent),radial-gradient(800px 500px at 110% 10%,#d8ecff,transparent),linear-gradient(180deg,#f4f9ff,#eaf3ff);min-height:100vh}
 button,input,select,textarea{font:inherit}.glass{background:rgba(255,255,255,.62);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.85);box-shadow:0 12px 36px rgba(10,80,180,.13);border-radius:24px}
@@ -9,7 +10,7 @@ button,input,select,textarea{font:inherit}.glass{background:rgba(255,255,255,.62
 .btn{border:0;border-radius:16px;padding:14px 18px;background:linear-gradient(145deg,#0a6cff,#2f9bff);color:#fff;font-weight:800;cursor:pointer;width:100%}.btn:active{transform:scale(.98)}
 .btn2{border:1px solid #cfe4ff;background:rgba(255,255,255,.8);color:#0757c9;border-radius:16px;padding:13px 16px;font-weight:800;cursor:pointer;width:100%}
 input,textarea,select{width:100%;padding:14px 15px;border-radius:15px;border:1px solid #d7e8fb;background:rgba(255,255,255,.9);outline:none}input:focus,textarea:focus{border-color:#0a6cff;box-shadow:0 0 0 4px rgba(10,108,255,.13)}
-label{font-size:13px;font-weight:700;color:#405a78;display:block;margin:14px 0 6px}.muted{color:#617b98;font-size:14px}.demo{display:inline-block;background:#fff3cd;color:#7a5a00;border:1px solid #ffe08a;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
+label{font-size:13px;font-weight:700;color:#405a78;display:block;margin:14px 0 6px}.muted{color:#617b98;font-size:14px}.planbadge{display:inline-block;background:#fff3cd;color:#7a5a00;border:1px solid #ffe08a;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
 /* AUTH */
 #auth{max-width:460px;margin:0 auto;padding:28px 18px 40px}.hero{text-align:center;padding:26px 10px 8px}.hero .logo{margin:0 auto;width:76px;height:76px;border-radius:24px;font-size:32px}
 h1{font-size:34px;letter-spacing:-.8px;margin:16px 0 6px}h2{letter-spacing:-.4px}.card{padding:22px;margin-top:18px}
@@ -45,51 +46,55 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
  #auth{max-width:980px;display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:center;min-height:100vh}
  .hero{text-align:left}.hero .logo{margin:0}.hero h1{font-size:52px}
 }
-</style></head><body>
 
-<!-- AUTH -->
+.logo img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.logo{background:#fff;overflow:hidden;padding:0}
+.err{background:#fff1f0;border:1px solid #ffd0cc;color:#b42318;padding:12px 14px;border-radius:14px;font-size:14px;font-weight:700;margin-top:14px;display:none}
+.okmsg{background:#ecfdf3;border:1px solid #abe8c3;color:#067647;padding:12px 14px;border-radius:14px;font-size:14px;font-weight:700;margin-top:14px;display:none}
+button:disabled{opacity:.55}
+</style></head><body>
 <section id="auth">
- <div class="hero"><div class="logo">W</div><h1>WorkerBook</h1>
+ <div class="hero"><div class="logo"><img src="logo.png" alt="WorkerBook logo"></div><h1>WorkerBook</h1>
  <p class="muted" style="font-size:17px;line-height:1.5">Roz ki attendance, projects aur weekly report — ek hi app me, har phone pe same data.</p>
- <p><span class="demo">DESIGN PREVIEW • DEMO MODE</span></p>
- <p class="muted">App ka naam abhi final nahi hai, ye sirf placeholder hai. Demo me koi bhi email/password chalega, OTP demo code <b>123456</b> hai.</p></div>
+ <p class="muted">Apna account banao, business setup karo, aur Thursday–Wednesday weekly report apne aap banta rahega.</p></div>
  <div class="card glass" id="authCard">
   <div class="seg"><button id="tabLogin" class="on" onclick="authTab('login')">Login</button><button id="tabSignup" onclick="authTab('signup')">Create Account</button></div>
+  <div id="authErr" class="err"></div><div id="authOk" class="okmsg"></div>
   <div id="loginForm">
-   <label>Email ya Mobile Number</label><input id="loginId" placeholder="you@company.com / 98XXXXXXXX" value="demo@mansuri.in">
-   <label>Password</label><input id="loginPass" type="password" placeholder="••••••••" value="demo1234">
-   <div style="height:18px"></div><button class="btn" onclick="doLogin()">Login</button>
-   <div style="height:10px"></div><button class="btn2" onclick="showOtp('login')">OTP se Login karo</button>
+   <label>Email</label><input id="loginId" type="email" placeholder="you@company.com" autocomplete="email">
+   <label>Password</label><input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password">
+   <div style="height:18px"></div><button class="btn" id="loginBtn" onclick="doLogin()">Login</button>
+   <div style="height:10px"></div><button class="btn2" onclick="sendOtpLogin()">Email OTP se Login karo</button>
   </div>
   <div id="signupForm" style="display:none">
-   <label>Email</label><input id="suEmail" placeholder="you@company.com">
-   <label>Mobile Number *</label><input id="suMobile" placeholder="98XXXXXXXX" inputmode="tel">
-   <label>Password banao</label><input id="suPass" type="password" placeholder="Kam se kam 6 characters">
-   <div style="height:18px"></div><button class="btn" onclick="showOtp('signup')">OTP Bhejo aur Account Banao</button>
-   <p class="muted">Email OTP free hai (Supabase). Phone OTP baad me paid SMS se judega.</p>
+   <label>Email *</label><input id="suEmail" type="email" placeholder="you@company.com" autocomplete="email">
+   <label>Mobile Number *</label><input id="suMobile" placeholder="98XXXXXXXX" inputmode="tel" autocomplete="tel">
+   <label>Password banao *</label><input id="suPass" type="password" placeholder="Kam se kam 6 characters" autocomplete="new-password">
+   <div style="height:18px"></div><button class="btn" id="signupBtn" onclick="doSignup()">Account Banao, OTP Bhejo</button>
+   <p class="muted">Email pe 6 digit OTP aayega. Phone OTP baad me aayega.</p>
   </div>
   <div id="otpForm" style="display:none">
-   <h2>OTP daalo</h2><p class="muted">Demo code: <b>123456</b> (real app me email pe aayega)</p>
+   <h2>OTP daalo</h2><p class="muted" id="otpHint">Email pe bheja gaya 6 digit code daalo.</p>
    <div class="otp" id="otpBoxes"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"></div>
-   <div style="height:18px"></div><button class="btn" onclick="verifyOtp()">Verify OTP</button>
+   <div style="height:18px"></div><button class="btn" id="otpBtn" onclick="verifyOtp()">Verify OTP</button>
+   <div style="height:10px"></div><button class="btn2" onclick="resendOtp()">OTP dobara bhejo</button>
    <div style="height:10px"></div><button class="btn2" onclick="backAuth()">Wapas</button>
   </div>
   <div id="bizForm" style="display:none">
    <h2>Apna Business Setup karo</h2>
-   <label>Business ka Naam *</label><input id="bizName" placeholder="Mansuri Construction" value="Mansuri Construction">
+   <label>Business ka Naam *</label><input id="bizName" placeholder="Mansuri Construction">
    <label>Business DP / Logo (optional)</label><input id="bizDp" type="file" accept="image/*">
    <label>Aapka Naam *</label><input id="ownerName" placeholder="Arsad Mansuri">
-   <label>Mobile Number *</label><input id="bizMobile" placeholder="98XXXXXXXX">
+   <label>Mobile Number *</label><input id="bizMobile" placeholder="98XXXXXXXX" inputmode="tel">
    <label>Address (optional)</label><textarea id="bizAddr" rows="2" placeholder="Nashik, Maharashtra"></textarea>
-   <div style="height:18px"></div><button class="btn" onclick="finishSetup()">App Shuru Karo</button>
+   <div style="height:18px"></div><button class="btn" id="bizBtn" onclick="finishSetup()">App Shuru Karo</button>
   </div>
  </div>
 </section>
 
-<!-- APP -->
 <section id="app"><div class="shell">
  <aside class="glass" style="border-radius:0">
-  <div class="brand"><div class="logo">W</div><div><b id="sideBiz">Mansuri Construction</b><div class="muted">Free Plan</div></div></div>
+  <div class="brand"><div class="logo"><img src="logo.png" alt=""></div><div><b id="sideBiz">WorkerBook</b><div class="muted" id="sidePlan">Free Plan</div></div></div>
   <button class="nav on" data-nav="workers" onclick="go('workers')">👷 Workers</button>
   <button class="nav" data-nav="list" onclick="go('list')">📋 Worker List</button>
   <button class="nav" data-nav="projects" onclick="go('projects')">🏗️ Projects</button>
@@ -97,8 +102,8 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
   <div style="flex:1"></div><button class="nav" onclick="logout()">↩ Logout</button>
  </aside>
  <main>
-  <div class="topbar glass"><div class="logo" id="topLogo">M</div><b id="topBiz">Mansuri Construction</b><span class="demo">DEMO</span><button class="iconbtn" onclick="menuSheet()">☰</button></div>
-  <div id="screen"></div>
+  <div class="topbar glass"><div class="logo" id="topLogo"><img src="logo.png" alt=""></div><b id="topBiz">WorkerBook</b><button class="iconbtn" onclick="menuSheet()">☰</button></div>
+  <div id="screen"><p class="muted">Loading…</p></div>
  </main>
 </div>
 <nav class="tabs glass">
@@ -110,114 +115,294 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
 
 <div class="sheetwrap" id="sheetWrap" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 const $=s=>document.querySelector(s), fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN');
-const today=new Date(); const iso=d=>d.toISOString().slice(0,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=new Date();
+const iso=d=>{let x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 function weekStart(d){let x=new Date(d);let diff=(x.getDay()-4+7)%7;x.setDate(x.getDate()-diff);x.setHours(0,0,0,0);return x}
 function addD(d,n){let x=new Date(d);x.setDate(x.getDate()+n);return x}
-const dstr=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
-let DB=JSON.parse(localStorage.getItem('wb_demo')||'null');
-if(!DB){const ws=weekStart(today);
- DB={biz:'Mansuri Construction',plan:'free',
- workers:[{id:1,name:'Ramesh Kumar',mob:'98220 11111',amt:800,details:'Plaster mistri',photo:''},{id:2,name:'Suresh Yadav',mob:'98220 22222',amt:700,details:'Brickwork',photo:''},{id:3,name:'Imran Shaikh',mob:'98220 33333',amt:600,details:'Helper',photo:''},{id:4,name:'Vijay Patil',mob:'98220 44444',amt:850,details:'Plaster mistri',photo:''}],
- projects:[{id:1,name:'College Road Site',loc:'Nashik'},{id:2,name:'Gangapur Road Building',loc:'Nashik'},{id:3,name:'Indira Nagar House',loc:'Nashik'}],
- att:{}};
- // seed this week demo attendance
- for(let i=0;i<7;i++){let d=addD(ws,i);if(d>today)break;DB.att[iso(d)]={1:{s:'P',p:1},2:{s:'P',p:1},3:{s:i%3?'P':'A',p:2},4:{s:'P',p:2}}}
- save();}
-function save(){localStorage.setItem('wb_demo',JSON.stringify(DB))}
-let cur='workers',curDate=iso(today),otpMode='login';
-function toast(m){let t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
+const dstr=d=>new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+let sb=null,user=null,profile=null,company=null;
+let DB={workers:[],projects:[],att:{}};
+let cur='workers',curDate=iso(today),otpMode='login',otpEmail='';
+function toast(m){let t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+function authMsg(err,ok){let e=$('#authErr'),o=$('#authOk');e.style.display=err?'block':'none';e.textContent=err||'';o.style.display=ok?'block':'none';o.textContent=ok||''}
+function busy(id,on,label){let b=$(id);if(!b)return;b.disabled=on;if(label)b.textContent=label}
+
+/* INIT */
+async function init(){
+ try{
+  const cfg=await (await fetch('/api/config')).json();
+  if(!cfg.supabaseUrl||!cfg.supabaseAnonKey){authMsg('App config load nahi hua. Thodi der baad try karo.');return}
+  sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+  const {data}=await sb.auth.getSession();
+  if(data.session){user=data.session.user;await afterAuth()}
+  sb.auth.onAuthStateChange(async(_e,session)=>{if(session&&!user){user=session.user;await afterAuth()}});
+ }catch(e){authMsg('Connection problem: '+e.message)}
+}
+async function afterAuth(){
+ const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+ if(error){authMsg(error.message);return}
+ if(!p){showBiz();return}
+ profile=p;
+ const {data:c}=await sb.from('companies').select('*').eq('id',p.company_id).single();
+ company=c;await loadData();enterApp();
+}
+async function loadData(){
+ const [w,pr,a]=await Promise.all([
+  sb.from('workers').select('*').eq('company_id',company.id).eq('active',true).order('created_at'),
+  sb.from('projects').select('*').eq('company_id',company.id).eq('active',true).order('created_at'),
+  sb.from('attendance').select('*').eq('company_id',company.id).order('day',{ascending:false}).limit(5000)
+ ]);
+ DB.workers=(w.data||[]).map(x=>({id:x.id,name:x.name,mob:x.mobile||'',amt:Number(x.daily_amount),details:x.details||'',photo:x.photo_url||''}));
+ DB.projects=(pr.data||[]).map(x=>({id:x.id,name:x.name,loc:x.location||''}));
+ DB.att={};
+ (a.data||[]).forEach(x=>{DB.att[x.day]=DB.att[x.day]||{};DB.att[x.day][x.worker_id]={s:x.status,p:x.project_id,amt:x.amount_snapshot!=null?Number(x.amount_snapshot):null}});
+}
+function showBiz(){
+ ['loginForm','signupForm','otpForm'].forEach(id=>$('#'+id).style.display='none');
+ $('#bizForm').style.display='block';
+ let m=localStorage.getItem('wb_mobile');if(m)$('#bizMobile').value=m;
+ authMsg('','Login ho gaya. Ab business setup pura karo.');
+}
+
 /* AUTH */
-function authTab(t){$('#tabLogin').classList.toggle('on',t==='login');$('#tabSignup').classList.toggle('on',t==='signup');$('#loginForm').style.display=t==='login'?'block':'none';$('#signupForm').style.display=t==='signup'?'block':'none';$('#otpForm').style.display='none';$('#bizForm').style.display='none'}
-function showOtp(m){otpMode=m;['loginForm','signupForm'].forEach(id=>$('#'+id).style.display='none');$('#otpForm').style.display='block';document.querySelectorAll('#otpBoxes input').forEach((b,i)=>{b.value='123456'[i]});toast('Demo OTP bhar diya: 123456')}
+function authTab(t){authMsg('','');$('#tabLogin').classList.toggle('on',t==='login');$('#tabSignup').classList.toggle('on',t==='signup');$('#loginForm').style.display=t==='login'?'block':'none';$('#signupForm').style.display=t==='signup'?'block':'none';$('#otpForm').style.display='none';$('#bizForm').style.display='none'}
+function showOtp(mode,email){
+ otpMode=mode;otpEmail=email;
+ ['loginForm','signupForm','bizForm'].forEach(id=>$('#'+id).style.display='none');
+ $('#otpForm').style.display='block';
+ $('#otpHint').textContent=email+' pe bheja gaya 6 digit code daalo. Spam folder bhi check kar lena.';
+ document.querySelectorAll('#otpBoxes input').forEach(b=>b.value='');
+ document.querySelector('#otpBoxes input').focus();
+}
 function backAuth(){authTab(otpMode==='signup'?'signup':'login')}
-function verifyOtp(){let code=[...document.querySelectorAll('#otpBoxes input')].map(b=>b.value).join('');if(code.length<6)return toast('6 digit OTP daalo');$('#otpForm').style.display='none';$('#bizForm').style.display='block'}
-function doLogin(){enterApp()}
-function finishSetup(){let n=$('#bizName').value.trim();if(!n)return toast('Business naam zaroori hai');DB.biz=n;save();enterApp()}
-function enterApp(){$('#auth').style.display='none';$('#app').style.display='block';$('#topBiz').textContent=DB.biz;$('#sideBiz').textContent=DB.biz;$('#topLogo').textContent=DB.biz[0]||'M';go('workers')}
-function logout(){$('#app').style.display='none';$('#auth').style.display='';closeSheet()}
+async function doSignup(){
+ const email=$('#suEmail').value.trim(),mob=$('#suMobile').value.trim(),pass=$('#suPass').value;
+ if(!email||!mob||pass.length<6)return authMsg('Email, mobile aur kam se kam 6 character ka password daalo.');
+ localStorage.setItem('wb_mobile',mob);busy('#signupBtn',true,'OTP bhej raha hai…');
+ const {data,error}=await sb.auth.signUp({email,password:pass});
+ busy('#signupBtn',false,'Account Banao, OTP Bhejo');
+ if(error)return authMsg(error.message);
+ if(data.session){user=data.session.user;await afterAuth();return}
+ authMsg('','OTP email pe bhej diya hai.');showOtp('signup',email);
+}
+async function doLogin(){
+ const email=$('#loginId').value.trim(),pass=$('#loginPass').value;
+ if(!email||!pass)return authMsg('Email aur password daalo.');
+ busy('#loginBtn',true,'Login ho raha hai…');
+ const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
+ busy('#loginBtn',false,'Login');
+ if(error)return authMsg(error.message.includes('confirm')?'Pehle email OTP se account confirm karo. OTP login try karo.':error.message);
+ user=data.user;await afterAuth();
+}
+async function sendOtpLogin(){
+ const email=$('#loginId').value.trim();
+ if(!email)return authMsg('Pehle email daalo, phir OTP bhejenge.');
+ const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+ if(error)return authMsg(error.message);
+ authMsg('','OTP email pe bhej diya hai.');showOtp('login',email);
+}
+async function resendOtp(){
+ if(otpMode==='signup'){const {error}=await sb.auth.resend({type:'signup',email:otpEmail});if(error)return authMsg(error.message)}
+ else{const {error}=await sb.auth.signInWithOtp({email:otpEmail,options:{shouldCreateUser:false}});if(error)return authMsg(error.message)}
+ authMsg('','OTP dobara bhej diya hai.');
+}
+async function verifyOtp(){
+ const code=[...document.querySelectorAll('#otpBoxes input')].map(b=>b.value).join('');
+ if(code.length<6)return authMsg('6 digit OTP daalo.');
+ busy('#otpBtn',true,'Verify ho raha hai…');
+ const {data,error}=await sb.auth.verifyOtp({email:otpEmail,token:code,type:otpMode==='signup'?'signup':'email'});
+ busy('#otpBtn',false,'Verify OTP');
+ if(error)return authMsg(error.message);
+ user=data.user;authMsg('','');await afterAuth();
+}
+function fileToDataUrl(file,max=256){return new Promise(res=>{if(!file)return res('');let img=new Image();img.onload=()=>{let c=document.createElement('canvas');let s=Math.min(1,max/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.82))};img.onerror=()=>res('');img.src=URL.createObjectURL(file)})}
+async function finishSetup(){
+ const name=$('#bizName').value.trim(),owner=$('#ownerName').value.trim(),mob=$('#bizMobile').value.trim(),addr=$('#bizAddr').value.trim();
+ if(!name||!owner||!mob)return authMsg('Business naam, aapka naam aur mobile zaroori hai.');
+ busy('#bizBtn',true,'Setup ho raha hai…');
+ const logo=await fileToDataUrl($('#bizDp').files[0],256);
+ const {error}=await sb.rpc('create_company_and_profile',{p_company_name:name,p_logo_url:logo||null,p_address:addr||null,p_owner_name:owner,p_mobile:mob});
+ busy('#bizBtn',false,'App Shuru Karo');
+ if(error)return authMsg(error.message);
+ authMsg('','');await afterAuth();
+}
+function enterApp(){
+ $('#auth').style.display='none';$('#app').style.display='block';
+ $('#topBiz').textContent=company.name;$('#sideBiz').textContent=company.name;
+ $('#sidePlan').textContent=(company.plan==='paid'?'Paid':'Free')+' Plan';
+ if(company.logo_url)$('#topLogo').innerHTML=`<img src="${company.logo_url}" alt="">`;
+ go('workers');
+}
+async function logout(){await sb.auth.signOut();user=null;profile=null;company=null;$('#app').style.display='none';$('#auth').style.display='';authTab('login');closeSheet()}
+
 /* NAV */
 function go(s){cur=s;document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===s));({workers:scrWorkers,list:scrList,projects:scrProjects,weekly:scrWeekly}[s])();window.scrollTo(0,0)}
 function initials(n){return n.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase()}
-function av(w){return `<div class="avatar">${w.photo?`<img src="${w.photo}">`:initials(w.name)}</div>`}
+function av(w){return `<div class="avatar">${w.photo?`<img src="${w.photo}">`:esc(initials(w.name))}</div>`}
+const workerById=id=>DB.workers.find(w=>w.id===id);
+const projById=id=>DB.projects.find(p=>p.id===id);
+
 /* WORKERS */
-function scrWorkers(){let att=DB.att[curDate]||{};let p=Object.values(att).filter(a=>a.s==='P').length;
- $('#screen').innerHTML=`<div class="greet">Good Morning ☀️</div><p class="muted">${new Date(curDate+'T00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})} • Aaj ki attendance bharo</p>
- <div style="display:flex;gap:8px;margin:12px 0"><button class="btn2" onclick="chgDate(-1)">‹ Kal</button><button class="btn2" onclick="curDate='${iso(today)}';scrWorkers()">Aaj</button><button class="btn2" onclick="chgDate(1)">Kal ›</button></div>
+function scrWorkers(){
+ let att=DB.att[curDate]||{};let p=Object.values(att).filter(a=>a.s==='P').length;
+ const hr=new Date().getHours(),greet=hr<12?'Good Morning ☀️':hr<17?'Good Afternoon 🌤️':'Good Evening 🌙';
+ $('#screen').innerHTML=`<div class="greet">${greet}</div><p class="muted">${new Date(curDate+'T00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})} • Attendance bharo</p>
+ <div style="display:flex;gap:8px;margin:12px 0"><button class="btn2" onclick="chgDate(-1)">‹ Pichla din</button><button class="btn2" onclick="curDate='${iso(today)}';scrWorkers()">Aaj</button><button class="btn2" onclick="chgDate(1)">Agla din ›</button></div>
  <div class="stats"><div class="stat glass"><b>${DB.workers.length}</b><span>Total Workers</span></div><div class="stat glass"><b style="color:#12b76a">${p}</b><span>Present</span></div><div class="stat glass"><b style="color:#f04438">${Object.values(att).filter(a=>a.s==='A').length}</b><span>Absent</span></div></div>
- ${DB.workers.map(w=>{let a=att[w.id];let proj=a&&a.p?DB.projects.find(x=>x.id===a.p):null;return `<div class="row glass">${av(w)}<div class="grow"><b>${w.name}</b><span>${proj?'🏗️ '+proj.name:fmt(w.amt)+' / din'}</span></div>
- <div class="pa"><button class="p ${a&&a.s==='P'?'on':''}" onclick="markP(${w.id})">P</button><button class="a ${a&&a.s==='A'?'on':''}" onclick="markA(${w.id})">A</button></div></div>`}).join('')||'<p class="muted">Pehle Worker List me worker add karo.</p>'}`}
+ ${DB.workers.length?DB.workers.map(w=>{let a=att[w.id];let proj=a&&a.p?projById(a.p):null;return `<div class="row glass">${av(w)}<div class="grow"><b>${esc(w.name)}</b><span>${proj?'🏗️ '+esc(proj.name):fmt(w.amt)+' / din'}</span></div>
+ <div class="pa"><button class="p ${a&&a.s==='P'?'on':''}" onclick="markP('${w.id}')">P</button><button class="a ${a&&a.s==='A'?'on':''}" onclick="markA('${w.id}')">A</button></div></div>`}).join('')
+ :`<div class="card glass"><h2>Abhi koi worker nahi hai</h2><p class="muted">Pehle Worker List me apne workers add karo, phir yahan roz P/A bhar sakoge.</p><button class="btn" onclick="go('list')">Worker Add Karo</button></div>`}`;
+}
 function chgDate(n){curDate=iso(addD(new Date(curDate+'T00:00'),n));scrWorkers()}
-function markA(id){DB.att[curDate]=DB.att[curDate]||{};DB.att[curDate][id]={s:'A'};save();scrWorkers()}
-function markP(id){let w=DB.workers.find(x=>x.id===id);openSheet(`<h2>${w.name} aaj kahan kaam kar raha hai?</h2><p class="muted">Project choose karo, Present mark ho jayega.</p>
- ${DB.projects.map(p=>`<button class="pick" onclick="setP(${id},${p.id})">🏗️ ${p.name}<div class="muted">${p.loc||''}</div></button>`).join('')}
- <button class="btn2" onclick="closeSheet()">Cancel</button>`)}
-function setP(id,pid){DB.att[curDate]=DB.att[curDate]||{};DB.att[curDate][id]={s:'P',p:pid};save();closeSheet();scrWorkers();toast('Present mark ho gaya')}
+async function saveAtt(wid,status,pid){
+ const w=workerById(wid);
+ const {error}=await sb.from('attendance').upsert({company_id:company.id,worker_id:wid,project_id:pid||null,day:curDate,status,amount_snapshot:status==='P'?w.amt:null,created_by:user.id},{onConflict:'worker_id,day'});
+ if(error){toast('Save nahi hua: '+error.message);return false}
+ DB.att[curDate]=DB.att[curDate]||{};DB.att[curDate][wid]={s:status,p:pid||null,amt:status==='P'?w.amt:null};
+ return true;
+}
+async function markA(id){if(await saveAtt(id,'A',null))scrWorkers()}
+function markP(id){
+ let w=workerById(id);
+ if(!DB.projects.length){openSheet(`<h2>Pehle project add karo</h2><p class="muted">Present mark karne ke liye project choose karna hota hai.</p><button class="btn" onclick="closeSheet();go('projects')">Project Add Karo</button>`);return}
+ openSheet(`<h2>${esc(w.name)} kahan kaam kar raha hai?</h2><p class="muted">Project choose karo, Present mark ho jayega.</p>
+ ${DB.projects.map(p=>`<button class="pick" onclick="setP('${id}','${p.id}')">🏗️ ${esc(p.name)}<div class="muted">${esc(p.loc)}</div></button>`).join('')}
+ <button class="btn2" onclick="closeSheet()">Cancel</button>`);
+}
+async function setP(id,pid){if(await saveAtt(id,'P',pid)){closeSheet();scrWorkers();toast('Present mark ho gaya')}}
+
+/* WEEK DATA */
+function weekData(ws){
+ let rows=[];
+ for(let i=0;i<7;i++){let d=iso(addD(ws,i));let att=DB.att[d]||{};
+  Object.entries(att).forEach(([wid,a])=>{if(a.s==='P')rows.push({date:d,wid,pid:a.p,amt:a.amt!=null?a.amt:(workerById(wid)?.amt||0)})})}
+ return rows;
+}
 /* PROJECTS */
-function weekData(ws){let rows=[];for(let i=0;i<7;i++){let d=iso(addD(ws,i));let att=DB.att[d]||{};Object.entries(att).forEach(([wid,a])=>{if(a.s==='P')rows.push({date:d,wid:+wid,pid:a.p})})}return rows}
-function scrProjects(){let ws=weekStart(today);let rows=weekData(ws);
+function scrProjects(){
+ let rows=weekData(weekStart(today));
  $('#screen').innerHTML=`<div class="greet">Projects</div><p class="muted">Project pe tap karo, is hafte ke workers aur kharcha dikhega.</p>
  <button class="btn" style="margin:10px 0" onclick="addProjectSheet()">+ Add Project</button>
- ${DB.projects.map(p=>{let r=rows.filter(x=>x.pid===p.id);let cost=r.reduce((s,x)=>s+(DB.workers.find(w=>w.id===x.wid)?.amt||0),0);
- return `<div class="row glass" onclick="projectDetail(${p.id})" style="cursor:pointer"><div class="avatar">🏗️</div><div class="grow"><b>${p.name}</b><span>${p.loc||''} • Is hafte ${new Set(r.map(x=>x.wid)).size} workers</span></div><b>${fmt(cost)}</b><span>›</span></div>`}).join('')}`}
-function projectDetail(pid,wsIso){let p=DB.projects.find(x=>x.id===pid);let ws=wsIso?new Date(wsIso+'T00:00'):weekStart(today);let rows=weekData(ws).filter(x=>x.pid===pid);
- let byW={};rows.forEach(r=>{byW[r.wid]=byW[r.wid]||[];byW[r.wid].push(r.date)});
- let total=rows.reduce((s,x)=>s+(DB.workers.find(w=>w.id===x.wid)?.amt||0),0);
- openSheet(`<h2>🏗️ ${p.name}</h2><p class="muted">${dstr(ws)} – ${dstr(addD(ws,6))} (Thursday–Wednesday)</p>
- <div style="display:flex;gap:8px"><button class="btn2" onclick="projectDetail(${pid},'${iso(addD(ws,-7))}')">‹ Pichla hafta</button><button class="btn2" onclick="projectDetail(${pid},'${iso(addD(ws,7))}')">Agla hafta ›</button></div>
+ ${DB.projects.length?DB.projects.map(p=>{let r=rows.filter(x=>x.pid===p.id);let cost=r.reduce((s,x)=>s+x.amt,0);
+ return `<div class="row glass" onclick="projectDetail('${p.id}')" style="cursor:pointer"><div class="avatar">🏗️</div><div class="grow"><b>${esc(p.name)}</b><span>${esc(p.loc)} • Is hafte ${new Set(r.map(x=>x.wid)).size} workers</span></div><b>${fmt(cost)}</b><span>›</span></div>`}).join('')
+ :`<div class="card glass"><h2>Abhi koi project nahi hai</h2><p class="muted">Apni pehli site/project add karo.</p></div>`}`;
+}
+function projectDetail(pid,wsIso){
+ let p=projById(pid);let ws=wsIso?new Date(wsIso+'T00:00'):weekStart(today);
+ let rows=weekData(ws).filter(x=>x.pid===pid);let byW={};
+ rows.forEach(r=>{byW[r.wid]=byW[r.wid]||[];byW[r.wid].push(r)});
+ let total=rows.reduce((s,x)=>s+x.amt,0);
+ openSheet(`<h2>🏗️ ${esc(p.name)}</h2><p class="muted">${dstr(ws)} – ${dstr(addD(ws,6))} (Thursday–Wednesday)</p>
+ <div style="display:flex;gap:8px"><button class="btn2" onclick="projectDetail('${pid}','${iso(addD(ws,-7))}')">‹ Pichla hafta</button><button class="btn2" onclick="projectDetail('${pid}','${iso(addD(ws,7))}')">Agla hafta ›</button></div>
  <div class="stats"><div class="stat glass"><b>${Object.keys(byW).length}</b><span>Workers</span></div><div class="stat glass"><b>${rows.length}</b><span>Worker-Days</span></div><div class="stat glass"><b>${fmt(total)}</b><span>Total Kharcha</span></div></div>
  <table><tr><th>Worker</th><th>Din</th><th>Amount</th></tr>
- ${Object.entries(byW).map(([wid,ds])=>{let w=DB.workers.find(x=>x.id===+wid);return `<tr><td><b>${w.name}</b><div class="muted">${ds.map(d=>dstr(new Date(d+'T00:00'))).join(', ')}</div></td><td>${ds.length}</td><td>${fmt(ds.length*w.amt)}</td></tr>`}).join('')||'<tr><td colspan="3" class="muted">Is hafte koi worker nahi aaya.</td></tr>'}</table>
- <div style="height:14px"></div><button class="btn2" onclick="delProject(${pid})">Project Delete karo</button><div style="height:8px"></div><button class="btn" onclick="closeSheet()">Band karo</button>`)}
+ ${Object.entries(byW).map(([wid,rs])=>{let w=workerById(wid);return `<tr><td><b>${esc(w?w.name:'Worker')}</b><div class="muted">${rs.map(r=>dstr(r.date+'T00:00')).join(', ')}</div></td><td>${rs.length}</td><td>${fmt(rs.reduce((s,r)=>s+r.amt,0))}</td></tr>`}).join('')||'<tr><td colspan="3" class="muted">Is hafte koi worker nahi aaya.</td></tr>'}</table>
+ <div style="height:14px"></div><button class="btn" onclick="shareProjectWA('${esc(p.name)}','${dstr(ws)} – ${dstr(addD(ws,6))}',${total})">WhatsApp pe Report Bhejo</button>
+ <div style="height:8px"></div><button class="btn2" onclick="delProject('${pid}')">Project Delete karo</button>
+ <div style="height:8px"></div><button class="btn2" onclick="closeSheet()">Band karo</button>`);
+}
 function addProjectSheet(){openSheet(`<h2>Naya Project</h2><label>Project Naam *</label><input id="npName" placeholder="Site ka naam"><label>Location</label><input id="npLoc" placeholder="Nashik"><div style="height:16px"></div><button class="btn" onclick="addProject()">Add Project</button>`)}
-function addProject(){let n=$('#npName').value.trim();if(!n)return toast('Naam daalo');DB.projects.push({id:Date.now(),name:n,loc:$('#npLoc').value});save();closeSheet();scrProjects()}
-function delProject(id){DB.projects=DB.projects.filter(p=>p.id!==id);save();closeSheet();scrProjects();toast('Project delete ho gaya')}
+async function addProject(){
+ let n=$('#npName').value.trim();if(!n)return toast('Naam daalo');
+ const {data,error}=await sb.from('projects').insert({company_id:company.id,name:n,location:$('#npLoc').value.trim()||null}).select().single();
+ if(error)return toast(error.message);
+ DB.projects.push({id:data.id,name:data.name,loc:data.location||''});closeSheet();scrProjects();toast('Project add ho gaya');
+}
+async function delProject(id){
+ if(!confirm('Project delete karein? Purana report history me rahega.'))return;
+ const {error}=await sb.from('projects').update({active:false}).eq('id',id);
+ if(error)return toast(error.message);
+ DB.projects=DB.projects.filter(p=>p.id!==id);closeSheet();scrProjects();toast('Project delete ho gaya');
+}
+function shareProjectWA(name,range,total){window.open('https://wa.me/?text='+encodeURIComponent(`${name} — Weekly Report ${range}\nTotal Kharcha: ${fmt(total)}\n— ${company.name} (WorkerBook)`),'_blank')}
+
 /* WORKER LIST */
-function scrList(){$('#screen').innerHTML=`<div class="greet">Worker List</div><p class="muted">${DB.workers.length} workers • naam, mobile aur roz ka amount</p>
+function scrList(){
+ $('#screen').innerHTML=`<div class="greet">Worker List</div><p class="muted">${DB.workers.length} workers • naam, mobile aur roz ka amount</p>
  <button class="btn" style="margin:10px 0" onclick="workerSheet()">+ Add Worker</button>
- ${DB.workers.map(w=>`<div class="row glass">${av(w)}<div class="grow"><b>${w.name}</b><span>Mob. ${w.mob||'-'} • ${fmt(w.amt)}/din ${w.details?'• '+w.details:''}</span></div>
- <button class="iconbtn" onclick="workerSheet(${w.id})">✏️</button></div>`).join('')}
- <div style="height:14px"></div><button class="btn2" onclick="downloadCSV()">⬇ Download CSV</button>`}
-function workerSheet(id){let w=DB.workers.find(x=>x.id===id)||{name:'',mob:'',amt:'',details:'',photo:''};
+ ${DB.workers.length?DB.workers.map(w=>`<div class="row glass">${av(w)}<div class="grow"><b>${esc(w.name)}</b><span>Mob. ${esc(w.mob||'-')} • ${fmt(w.amt)}/din ${w.details?'• '+esc(w.details):''}</span></div>
+ ${w.mob?`<a class="iconbtn" style="display:grid;place-items:center;text-decoration:none" href="tel:${esc(w.mob.replace(/\s/g,''))}">📞</a>`:''}
+ <button class="iconbtn" onclick="workerSheet('${w.id}')">✏️</button></div>`).join('')
+ :`<div class="card glass"><h2>Abhi koi worker nahi hai</h2><p class="muted">Add Worker dabakar pehla worker jodo.</p></div>`}
+ <div style="height:14px"></div><button class="btn2" onclick="downloadCSV()">⬇ Download CSV</button>`;
+}
+function workerSheet(id){
+ let w=workerById(id)||{name:'',mob:'',amt:'',details:''};
  openSheet(`<h2>${id?'Worker Edit karo':'Add Worker'}</h2>
- <label>Naam *</label><input id="wName" value="${w.name}" placeholder="Worker ka naam">
- <label>Mobile Number</label><input id="wMob" value="${w.mob}" placeholder="98XXXXXXXX">
+ <label>Naam *</label><input id="wName" value="${esc(w.name)}" placeholder="Worker ka naam">
+ <label>Mobile Number</label><input id="wMob" value="${esc(w.mob)}" placeholder="98XXXXXXXX" inputmode="tel">
  <label>Ek Din ka Amount (₹) *</label><input id="wAmt" type="number" value="${w.amt}" placeholder="800">
- <label>Details</label><input id="wDet" value="${w.details||''}" placeholder="Plaster mistri / Helper">
+ <label>Details</label><input id="wDet" value="${esc(w.details||'')}" placeholder="Plaster mistri / Helper">
  <label>Photo (optional)</label><input id="wPhoto" type="file" accept="image/*">
- <div style="height:16px"></div><button class="btn" onclick="saveWorker(${id||0})">Save Worker</button>
- ${id?`<div style="height:8px"></div><button class="btn2" onclick="delWorker(${id})">Delete Worker</button>`:''}`)}
-function saveWorker(id){let name=$('#wName').value.trim(),amt=+$('#wAmt').value;if(!name||!amt)return toast('Naam aur amount zaroori hai');
- let apply=photo=>{if(id){Object.assign(DB.workers.find(x=>x.id===id),{name,mob:$('#wMob').value,amt,details:$('#wDet').value,photo:photo||DB.workers.find(x=>x.id===id).photo})}
- else DB.workers.push({id:Date.now(),name,mob:$('#wMob').value,amt,details:$('#wDet').value,photo:photo||''});save();closeSheet();scrList();toast('Worker save ho gaya')};
- let f=$('#wPhoto').files[0];if(f){let r=new FileReader();r.onload=()=>apply(r.result);r.readAsDataURL(f)}else apply('')}
-function delWorker(id){DB.workers=DB.workers.filter(w=>w.id!==id);save();closeSheet();scrList()}
-function downloadCSV(){let csv='Name,Mobile,Amount Per Day,Details\n'+DB.workers.map(w=>[w.name,w.mob,w.amt,w.details||''].join(',')).join('\n');
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='workers.csv';a.click();toast('CSV download ho gaya')}
+ <div style="height:16px"></div><button class="btn" onclick="saveWorker('${id||''}')">Save Worker</button>
+ ${id?`<div style="height:8px"></div><button class="btn2" onclick="delWorker('${id}')">Delete Worker</button>`:''}`);
+}
+async function saveWorker(id){
+ let name=$('#wName').value.trim(),amt=+$('#wAmt').value;
+ if(!name||!(amt>0))return toast('Naam aur amount zaroori hai');
+ const photo=await fileToDataUrl($('#wPhoto').files[0],256);
+ const row={company_id:company.id,name,mobile:$('#wMob').value.trim()||null,daily_amount:amt,details:$('#wDet').value.trim()||null};
+ if(photo)row.photo_url=photo;
+ let res=id?await sb.from('workers').update(row).eq('id',id).select().single()
+           :await sb.from('workers').insert(row).select().single();
+ if(res.error)return toast(res.error.message);
+ await loadData();closeSheet();scrList();toast('Worker save ho gaya');
+}
+async function delWorker(id){
+ if(!confirm('Worker delete karein? Purana weekly report history me rahega.'))return;
+ const {error}=await sb.from('workers').update({active:false}).eq('id',id);
+ if(error)return toast(error.message);
+ DB.workers=DB.workers.filter(w=>w.id!==id);closeSheet();scrList();toast('Worker delete ho gaya');
+}
+function downloadCSV(){
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ let csv='Name,Mobile,Amount Per Day,Details\n'+DB.workers.map(w=>[w.name,w.mob,w.amt,w.details].map(q).join(',')).join('\n');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='workers.csv';a.click();toast('CSV download ho gaya');
+}
+
 /* WEEKLY */
-function scrWeekly(){let ws=weekStart(today);let weeks=[0,-7,-14,-21].map(n=>addD(ws,n));
+function scrWeekly(){
+ let ws=weekStart(today);let weeks=[0,-7,-14,-21,-28,-35].map(n=>addD(ws,n));
  $('#screen').innerHTML=`<div class="greet">Weekly Report</div><p class="muted">Thursday se Wednesday tak. Date pe tap karo, poora report khulega.</p>
- ${weeks.map(w=>{let rows=weekData(w);let total=rows.reduce((s,x)=>s+(DB.workers.find(y=>y.id===x.wid)?.amt||0),0);
- return `<div class="row glass" style="cursor:pointer" onclick="weekDetail('${iso(w)}')"><div class="avatar">📊</div><div class="grow"><b>${dstr(w)} – ${dstr(addD(w,6))}</b><span>${rows.length} worker-days present</span></div><b>${fmt(total)}</b><span>›</span></div>`}).join('')}`}
-function weekDetail(wsIso){let ws=new Date(wsIso+'T00:00');let rows=weekData(ws);let byW={};
+ ${weeks.map(w=>{let rows=weekData(w);let total=rows.reduce((s,x)=>s+x.amt,0);
+ return `<div class="row glass" style="cursor:pointer" onclick="weekDetail('${iso(w)}')"><div class="avatar">📊</div><div class="grow"><b>${dstr(w)} – ${dstr(addD(w,6))}</b><span>${rows.length} worker-days present</span></div><b>${fmt(total)}</b><span>›</span></div>`}).join('')}`;
+}
+function weekDetail(wsIso){
+ let ws=new Date(wsIso+'T00:00');let rows=weekData(ws);let byW={};
  rows.forEach(r=>{byW[r.wid]=byW[r.wid]||[];byW[r.wid].push(r)});
- let total=rows.reduce((s,x)=>s+(DB.workers.find(w=>w.id===x.wid)?.amt||0),0);
+ let total=rows.reduce((s,x)=>s+x.amt,0);
+ let byP={};rows.forEach(r=>{let k=r.pid||'none';byP[k]=(byP[k]||0)+r.amt});
  openSheet(`<h2>Weekly Report</h2><p class="muted">${dstr(ws)} – ${dstr(addD(ws,6))}</p>
  <table><tr><th>Worker</th><th>Present</th><th>Project</th><th>Amount</th></tr>
- ${Object.entries(byW).map(([wid,rs])=>{let w=DB.workers.find(x=>x.id===+wid);let ps=[...new Set(rs.map(r=>DB.projects.find(p=>p.id===r.pid)?.name||'-'))].join(', ');
- return `<tr><td><b>${w.name}</b></td><td>${rs.length} din</td><td>${ps}</td><td>${fmt(rs.length*w.amt)}</td></tr>`}).join('')||'<tr><td colspan="4" class="muted">Is hafte attendance nahi bhari.</td></tr>'}</table>
+ ${Object.entries(byW).map(([wid,rs])=>{let w=workerById(wid);let ps=[...new Set(rs.map(r=>projById(r.pid)?.name||'-'))].join(', ');
+ return `<tr><td><b>${esc(w?w.name:'Worker')}</b></td><td>${rs.length} din</td><td>${esc(ps)}</td><td>${fmt(rs.reduce((s,r)=>s+r.amt,0))}</td></tr>`}).join('')||'<tr><td colspan="4" class="muted">Is hafte attendance nahi bhari.</td></tr>'}</table>
+ ${Object.keys(byP).length?`<h3>Project-wise Kharcha</h3><table>${Object.entries(byP).map(([pid,amt])=>`<tr><td>${esc(projById(pid)?.name||'Bina project')}</td><td><b>${fmt(amt)}</b></td></tr>`).join('')}</table>`:''}
  <div class="row glass" style="margin-top:16px"><div class="grow"><b>Total Balance</b></div><b style="font-size:20px">${fmt(total)}</b></div>
  <button class="btn" onclick="shareWA('${dstr(ws)} – ${dstr(addD(ws,6))}',${total})">WhatsApp pe Report Bhejo</button>
- <div style="height:8px"></div><button class="btn2" onclick="closeSheet()">Band karo</button>`)}
-function shareWA(range,total){window.open('https://wa.me/?text='+encodeURIComponent(`Weekly Report ${range}\nTotal Balance: ${fmt(total)}\n— ${DB.biz}`),'_blank')}
+ <div style="height:8px"></div><button class="btn2" onclick="closeSheet()">Band karo</button>`);
+}
+function shareWA(range,total){window.open('https://wa.me/?text='+encodeURIComponent(`Weekly Report ${range}\nTotal Balance: ${fmt(total)}\n— ${company.name} (WorkerBook)`),'_blank')}
+
 /* MENU / SHEET */
-function menuSheet(){openSheet(`<h2>${DB.biz}</h2><p class="muted">Plan: <b>Free</b> (baad me Paid plan yahin se upgrade hoga)</p>
+function menuSheet(){
+ openSheet(`<h2>${esc(company.name)}</h2><p class="muted">${esc(profile.owner_name)} • Plan: <b>${company.plan==='paid'?'Paid':'Free'}</b></p>
  <button class="pick" onclick="closeSheet();go('list')">📋 Worker List</button>
- <button class="pick" onclick="toast('Demo data reset ho gaya');localStorage.removeItem('wb_demo');location.reload()">🔄 Demo Data Reset</button>
+ <button class="pick" onclick="closeSheet();go('weekly')">📊 Weekly Report</button>
  <button class="pick" onclick="logout()">↩ Logout</button>
- <button class="btn2" onclick="closeSheet()">Band karo</button>`)}
+ <button class="btn2" onclick="closeSheet()">Band karo</button>`);
+}
 function openSheet(h){$('#sheet').innerHTML=h;$('#sheetWrap').style.display='flex'}
 function closeSheet(){$('#sheetWrap').style.display='none'}
+document.addEventListener('input',e=>{
+ if(e.target.parentElement&&e.target.parentElement.id==='otpBoxes'&&e.target.value){
+  let n=e.target.nextElementSibling;if(n)n.focus();
+ }
+});
+init();
+
 </script></body></html>
