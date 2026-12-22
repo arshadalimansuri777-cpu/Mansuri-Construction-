@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mansuri Construction — Workers App</title>
+<meta name="theme-color" content="#0b5ed7">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#eaf3ff 0%,#ffffff 45%,#dbeafe 100%);min-height:100vh;color:#0f2a52;padding-bottom:96px}
+header{text-align:center;padding:22px 16px 8px}
+.logo{width:64px;height:64px;margin:0 auto 8px;border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.85),rgba(191,219,254,.55));backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(11,94,215,.18);display:flex;align-items:center;justify-content:center;font-size:32px}
+h1{margin:0;font-size:22px;letter-spacing:.2px}
+.sub{color:#3b6ea5;font-size:13px;margin-top:2px}
+main{max-width:560px;margin:0 auto;padding:12px 14px}
+.glass{background:rgba(255,255,255,.62);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.85);border-radius:22px;box-shadow:0 8px 28px rgba(11,94,215,.12);padding:16px;margin-bottom:14px}
+h2{margin:0 0 4px;font-size:18px}
+.muted{color:#5b7fa6;font-size:13px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(11,94,215,.10)}
+.row:last-child{border-bottom:none}
+.avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;background:linear-gradient(145deg,#93c5fd,#2563eb);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.grow{flex:1;min-width:0}
+.name{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.small{font-size:12.5px;color:#5b7fa6}
+.pa{display:flex;gap:8px}
+.btn{border:none;cursor:pointer;font-weight:700;border-radius:14px;padding:12px 16px;font-size:15px;min-width:52px;transition:.15s}
+.btn:active{transform:scale(.96)}
+.p{background:#e7f8ee;color:#15803d;border:1.5px solid #86efac}
+.p.on{background:#16a34a;color:#fff;border-color:#16a34a}
+.a{background:#fff1f2;color:#e11d48;border:1.5px solid #fda4af}
+.a.on{background:#e11d48;color:#fff;border-color:#e11d48}
+.primary{background:linear-gradient(145deg,#2f7df6,#0b5ed7);color:#fff;width:100%;padding:15px;border-radius:16px;font-size:16px;box-shadow:0 8px 20px rgba(11,94,215,.30)}
+.ghost{background:rgba(255,255,255,.7);color:#0b5ed7;border:1.5px solid #bfdbfe;width:100%;padding:13px;border-radius:16px;font-size:15px}
+input,select,textarea{width:100%;padding:13px 14px;margin:6px 0 12px;border-radius:14px;border:1.5px solid #cfe4fb;background:rgba(255,255,255,.85);font-size:16px;color:#0f2a52}
+label{font-size:13px;font-weight:650;color:#2c5a8f}
+nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;background:rgba(255,255,255,.72);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.9);border-radius:26px;box-shadow:0 14px 36px rgba(11,94,215,.22);display:flex;padding:8px;z-index:50}
+nav button{flex:1;border:none;background:transparent;padding:9px 2px;border-radius:19px;font-size:11.5px;font-weight:650;color:#5b7fa6;cursor:pointer}
+nav button .ic{display:block;font-size:21px;margin-bottom:2px}
+nav button.on{background:linear-gradient(145deg,#2f7df6,#0b5ed7);color:#fff;box-shadow:0 6px 16px rgba(11,94,215,.35)}
+.tab{display:none}.tab.on{display:block}
+.empty{text-align:center;padding:26px 10px;color:#5b7fa6}
+.empty .big{font-size:40px;margin-bottom:8px}
+.chip{display:inline-block;background:#dbeafe;color:#1d4ed8;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:650;margin-top:3px}
+.del{background:none;border:none;color:#e11d48;font-size:19px;cursor:pointer;padding:8px}
+.link{color:#0b5ed7;text-decoration:none;font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 6px;text-align:left;border-bottom:1px solid rgba(11,94,215,.10)}
+th{color:#2c5a8f;font-size:12.5px}
+td.r,th.r{text-align:right}
+.total{font-size:17px;font-weight:800;color:#0b5ed7}
+.modal{position:fixed;inset:0;background:rgba(15,42,82,.35);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;z-index:100}
+.modal.on{display:flex}
+.sheet{background:rgba(255,255,255,.92);backdrop-filter:blur(20px);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto}
+.projbtn{display:block;width:100%;text-align:left;background:rgba(219,234,254,.65);border:1.5px solid #bfdbfe;border-radius:16px;padding:15px;margin:8px 0;font-size:16px;font-weight:650;color:#0f2a52;cursor:pointer}
+.datebar{display:flex;align-items:center;gap:8px}
+.datebar button{flex:none;width:44px;height:44px;border-radius:14px;border:1.5px solid #bfdbfe;background:rgba(255,255,255,.8);font-size:18px;color:#0b5ed7;cursor:pointer}
+.weekrow{cursor:pointer}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#0f2a52;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:650;display:none;z-index:200;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🏗️</div>
+  <h1>Mansuri Construction</h1>
+  <div class="sub">Brickwork • Plaster • Nashik</div>
+</header>
+<main>
+  <!-- WORKERS / ATTENDANCE -->
+  <section id="tab-workers" class="tab on">
+    <div class="glass">
+      <h2>Workers — Attendance</h2>
+      <div class="muted">P dabao, phir project choose karo. A = Absent.</div>
+      <div class="datebar" style="margin-top:12px">
+        <button onclick="shiftDate(-1)">‹</button>
+        <input type="date" id="attDate" style="margin:0;text-align:center;font-weight:700" onchange="render()">
+        <button onclick="shiftDate(1)">›</button>
+      </div>
+      <div class="muted" id="attSummary" style="margin-top:8px"></div>
+    </div>
+    <div class="glass"><input id="searchW" placeholder="🔍 Worker search karo" oninput="render()" style="margin:0 0 6px"><div id="attList"></div></div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="tab-projects" class="tab">
+    <div class="glass"><h2>Projects</h2><div class="muted">Chal rahe kaam ki list</div><div id="projList"></div></div>
+    <div class="glass">
+      <h2>Naya Project</h2>
+      <label>Project ka naam *</label><input id="pName" placeholder="Jaise: ABC Building, Gangapur Road">
+      <label>Location / Details</label><input id="pLoc" placeholder="Area, builder ka naam...">
+      <button class="btn primary" onclick="addProject()">+ Project Add Karo</button>
+    </div>
+  </section>
+
+  <!-- WORKERS LIST -->
+  <section id="tab-list" class="tab">
+    <div class="glass"><h2>Workers List</h2><div class="muted" id="wCount"></div><div id="workerList"></div></div>
+    <div class="glass">
+      <h2 id="formTitle">Naya Worker</h2>
+      <label>Naam *</label><input id="wName" placeholder="Worker ka naam">
+      <label>Mobile Number</label><input id="wMobile" type="tel" inputmode="tel" placeholder="98XXXXXXXX">
+      <label>Ek din ka Amount (₹) *</label><input id="wAmount" type="number" inputmode="numeric" placeholder="Jaise: 800">
+      <label>Details</label><input id="wDetails" placeholder="Mistri / Helper / gaon...">
+      <label>Photo</label><input id="wPhoto" type="file" accept="image/*">
+      <button class="btn primary" onclick="saveWorker()">Save Worker</button>
+      <button class="btn ghost" id="cancelEdit" style="display:none;margin-top:8px" onclick="resetForm()">Cancel</button>
+    </div>
+    <div class="glass">
+      <h2>Backup</h2>
+      <div class="muted" style="margin-bottom:10px">Data is phone me save hota hai. Hafta khatam hone par backup download karke rakh lo.</div>
+      <button class="btn ghost" onclick="exportData()">⬇ Backup Download</button>
+      <label style="display:block;margin-top:12px">Backup wapas lao</label>
+      <input type="file" accept=".json" onchange="importData(event)">
+    </div>
+  </section>
+
+  <!-- WEEKLY REPORT -->
+  <section id="tab-report" class="tab">
+    <div class="glass"><h2>Weekly Report</h2><div class="muted">Thursday se Wednesday tak ka hafta. Date pe tap karo, pura report khul jayega.</div><div id="weekList" style="margin-top:8px"></div></div>
+    <div id="reportDetail"></div>
+  </section>
+</main>
+
+<nav>
+  <button id="nav-workers" class="on" onclick="show('workers')"><span class="ic">👷</span>Workers</button>
+  <button id="nav-projects" onclick="show('projects')"><span class="ic">🏢</span>Projects</button>
+  <button id="nav-list" onclick="show('list')"><span class="ic">📋</span>Workers List</button>
+  <button id="nav-report" onclick="show('report')"><span class="ic">🧾</span>Weekly Report</button>
+</nav>
+
+<div class="modal" id="projModal"><div class="sheet">
+  <h2 id="modalTitle">Project choose karo</h2>
+  <div class="muted">Aaj ye worker kis project pe kaam kar raha hai?</div>
+  <div id="modalProjects"></div>
+  <button class="btn ghost" style="margin-top:10px" onclick="closeModal()">Cancel</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='mansuri-construction-v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"workers":[],"projects":[],"attendance":{}}');
+let editingId=null, pendingWorker=null;
+const $=id=>document.getElementById(id);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
+function todayStr(){const d=new Date();return d.toISOString().slice(0,10)}
+$('attDate').value=todayStr();
+function shiftDate(n){const d=new Date($('attDate').value+'T00:00:00');d.setDate(d.getDate()+n);$('attDate').value=d.toISOString().slice(0,10);render()}
+function show(t){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));$('tab-'+t).classList.add('on');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));$('nav-'+t).classList.add('on');window.scrollTo(0,0);render()}
+function avatar(w){return w.photo?`<div class="avatar"><img src="${w.photo}"></div>`:`<div class="avatar">${esc((w.name||'?')[0].toUpperCase())}</div>`}
+
+function render(){
+  const date=$('attDate').value, q=($('searchW').value||'').toLowerCase();
+  const day=db.attendance[date]||{};
+  const present=Object.values(day).filter(x=>x.status==='P').length;
+  const absent=Object.values(day).filter(x=>x.status==='A').length;
+  $('attSummary').textContent=db.workers.length?`${new Date(date+'T00:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})} • Present: ${present} • Absent: ${absent} • Baaki: ${db.workers.length-present-absent}`:'';
+  const list=db.workers.filter(w=>w.name.toLowerCase().includes(q));
+  $('attList').innerHTML=list.length?list.map(w=>{
+    const rec=day[w.id]||{};const proj=db.projects.find(p=>p.id===rec.projectId);
+    return `<div class="row">${avatar(w)}<div class="grow"><div class="name">${esc(w.name)}</div><div class="small">${inr(w.amount)}/din${proj?' • <span class="chip">'+esc(proj.name)+'</span>':''}</div></div>
+    <div class="pa"><button class="btn p ${rec.status==='P'?'on':''}" onclick="markP('${w.id}')">P</button><button class="btn a ${rec.status==='A'?'on':''}" onclick="markA('${w.id}')">A</button></div></div>`;
+  }).join(''):`<div class="empty"><div class="big">👷</div>${db.workers.length?'Koi worker nahi mila':'Abhi koi worker nahi hai.<br>Workers List tab se pehla worker add karo.'}</div>`;
+
+  $('projList').innerHTML=db.projects.length?db.projects.map(p=>{
+    const count=Object.values(db.attendance).reduce((s,day)=>s+Object.values(day).filter(x=>x.projectId===p.id&&x.status==='P').length,0);
+    return `<div class="row"><div class="avatar">🏢</div><div class="grow"><div class="name">${esc(p.name)}</div><div class="small">${esc(p.loc||'')}${p.loc?' • ':''}Total present-days: ${count}</div></div><button class="del" onclick="delProject('${p.id}')">🗑</button></div>`;
+  }).join(''):`<div class="empty"><div class="big">🏢</div>Abhi koi project nahi hai.<br>Neeche se pehla project add karo.</div>`;
+
+  $('wCount').textContent=db.workers.length?`Total ${db.workers.length} workers`:'';
+  $('workerList').innerHTML=db.workers.length?db.workers.map(w=>`<div class="row">${avatar(w)}
+    <div class="grow"><div class="name">${esc(w.name)}</div><div class="small">${inr(w.amount)}/din${w.details?' • '+esc(w.details):''}${w.mobile?`<br><a class="link" href="tel:${esc(w.mobile)}">📞 ${esc(w.mobile)}</a> &nbsp;<a class="link" href="https://wa.me/91${esc(w.mobile.replace(/\D/g,'').slice(-10))}" target="_blank">WhatsApp</a>`:''}</div></div>
+    <button class="del" style="color:#0b5ed7" onclick="editWorker('${w.id}')">✏️</button><button class="del" onclick="delWorker('${w.id}')">🗑</button></div>`).join('')
+    :`<div class="empty"><div class="big">📋</div>Abhi koi worker nahi hai.<br>Neeche form se add karo.</div>`;
+
+  renderWeeks();
+}
+function markP(id){
+  if(!db.projects.length){toast('Pehle Projects tab se ek project add karo');show('projects');return}
+  pendingWorker=id;
+  const w=db.workers.find(x=>x.id===id);
+  $('modalTitle').textContent=w.name+' — Present';
+  $('modalProjects').innerHTML=db.projects.map(p=>`<button class="projbtn" onclick="confirmP('${p.id}')">🏢 ${esc(p.name)}${p.loc?`<div class="small">${esc(p.loc)}</div>`:''}</button>`).join('');
+  $('projModal').classList.add('on');
+}
+function confirmP(projectId){
+  const date=$('attDate').value;
+  db.attendance[date]=db.attendance[date]||{};
+  db.attendance[date][pendingWorker]={status:'P',projectId};
+  save();closeModal();render();toast('Present lag gaya ✓');
+}
+function markA(id){
+  const date=$('attDate').value;
+  db.attendance[date]=db.attendance[date]||{};
+  if(db.attendance[date][id]?.status==='A') delete db.attendance[date][id];
+  else db.attendance[date][id]={status:'A'};
+  save();render();
+}
+function closeModal(){$('projModal').classList.remove('on');pendingWorker=null}
+$('projModal').addEventListener('click',e=>{if(e.target.id==='projModal')closeModal()});
+
+function addProject(){
+  const name=$('pName').value.trim();if(!name){toast('Project ka naam likho');return}
+  db.projects.push({id:uid(),name,loc:$('pLoc').value.trim()});save();
+  $('pName').value='';$('pLoc').value='';render();toast('Project add ho gaya ✓');
+}
+function delProject(id){if(!confirm('Ye project delete kar dein? Purani attendance me naam hat jayega.'))return;db.projects=db.projects.filter(p=>p.id!==id);save();render()}
+
+function saveWorker(){
+  const name=$('wName').value.trim(),amount=Number($('wAmount').value);
+  if(!name){toast('Worker ka naam likho');return}
+  if(!amount||amount<0){toast('Ek din ka amount likho');return}
+  const file=$('wPhoto').files[0];
+  const done=photo=>{
+    if(editingId){const w=db.workers.find(x=>x.id===editingId);Object.assign(w,{name,mobile:$('wMobile').value.trim(),amount,details:$('wDetails').value.trim()});if(photo)w.photo=photo;}
+    else db.workers.push({id:uid(),name,mobile:$('wMobile').value.trim(),amount,details:$('wDetails').value.trim(),photo:photo||''});
+    save();resetForm();render();toast('Worker save ho gaya ✓');
+  };
+  if(file){const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const s=Math.min(1,300/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);done(c.toDataURL('image/jpeg',.8))};img.src=r.result};r.readAsDataURL(file)}
+  else done('');
+}
+function editWorker(id){const w=db.workers.find(x=>x.id===id);editingId=id;$('formTitle').textContent='Worker Edit Karo';$('wName').value=w.name;$('wMobile').value=w.mobile||'';$('wAmount').value=w.amount;$('wDetails').value=w.details||'';$('cancelEdit').style.display='block';window.scrollTo(0,document.body.scrollHeight)}
+function resetForm(){editingId=null;$('formTitle').textContent='Naya Worker';['wName','wMobile','wAmount','wDetails','wPhoto'].forEach(i=>$(i).value='');$('cancelEdit').style.display='none'}
+function delWorker(id){const w=db.workers.find(x=>x.id===id);if(!confirm(w.name+' ko delete kar dein?'))return;db.workers=db.workers.filter(x=>x.id!==id);save();render()}
+
+/* Thursday-Wednesday weeks */
+function weekStart(dateStr){const d=new Date(dateStr+'T00:00:00');const diff=(d.getDay()-4+7)%7;d.setDate(d.getDate()-diff);return d}
+function fmt(d){return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}
+function allWeeks(){
+  const set=new Set([weekStart(todayStr()).toISOString().slice(0,10)]);
+  Object.keys(db.attendance).forEach(d=>set.add(weekStart(d).toISOString().slice(0,10)));
+  return [...set].sort().reverse();
+}
+function weekData(startStr){
+  const start=new Date(startStr+'T00:00:00');const days=[];
+  for(let i=0;i<7;i++){const d=new Date(start);d.setDate(d.getDate()+i);days.push(d.toISOString().slice(0,10))}
+  const perWorker={},perProject={};let grand=0;
+  days.forEach(date=>{const day=db.attendance[date]||{};
+    Object.entries(day).forEach(([wid,rec])=>{
+      const w=db.workers.find(x=>x.id===wid);if(!w)return;
+      perWorker[wid]=perWorker[wid]||{worker:w,present:0,absent:0,amount:0,projects:{}};
+      if(rec.status==='P'){perWorker[wid].present++;perWorker[wid].amount+=Number(w.amount||0);grand+=Number(w.amount||0);
+        const p=db.projects.find(x=>x.id===rec.projectId);const pn=p?p.name:'(project delete ho gaya)';
+        perWorker[wid].projects[pn]=(perWorker[wid].projects[pn]||0)+1;
+        perProject[pn]=perProject[pn]||{days:0,amount:0};perProject[pn].days++;perProject[pn].amount+=Number(w.amount||0);}
+      else perWorker[wid].absent++;
+    });});
+  return {start,days,rows:Object.values(perWorker).sort((a,b)=>a.worker.name.localeCompare(b.worker.name)),perProject,grand};
+}
+function renderWeeks(){
+  $('weekList').innerHTML=allWeeks().map(s=>{
+    const wd=weekData(s);const end=new Date(wd.start);end.setDate(end.getDate()+6);
+    const isCurrent=s===weekStart(todayStr()).toISOString().slice(0,10);
+    return `<div class="row weekrow" onclick="openWeek('${s}')"><div class="avatar">🧾</div>
+      <div class="grow"><div class="name">${fmt(wd.start)} – ${fmt(end)} ${isCurrent?'<span class="chip">Is hafta chal raha hai</span>':''}</div>
+      <div class="small">Thursday – Wednesday</div></div>
+      <div style="text-align:right"><div class="total">${inr(wd.grand)}</div><div class="small">report dekho ›</div></div></div>`;
+  }).join('');
+}
+function openWeek(s){
+  const wd=weekData(s);const end=new Date(wd.start);end.setDate(end.getDate()+6);
+  $('reportDetail').innerHTML=`<div class="glass"><h2>${fmt(wd.start)} – ${fmt(end)} Report</h2>
+  ${wd.rows.length?`<table><tr><th>Worker</th><th class="r">Present</th><th class="r">Amount</th></tr>
+  ${wd.rows.map(r=>`<tr><td><b>${esc(r.worker.name)}</b><div class="small">${inr(r.worker.amount)}/din • Absent: ${r.absent}<br>${Object.entries(r.projects).map(([p,n])=>esc(p)+' ('+n+' din)').join(', ')}</div></td><td class="r">${r.present} din</td><td class="r"><b>${inr(r.amount)}</b></td></tr>`).join('')}
+  <tr><td class="total">Total Balance</td><td></td><td class="r total">${inr(wd.grand)}</td></tr></table>
+  <h2 style="margin-top:18px">Project-wise</h2>
+  <table><tr><th>Project</th><th class="r">Worker-days</th><th class="r">Amount</th></tr>
+  ${Object.entries(wd.perProject).map(([p,v])=>`<tr><td>${esc(p)}</td><td class="r">${v.days}</td><td class="r">${inr(v.amount)}</td></tr>`).join('')}</table>
+  <button class="btn primary" style="margin-top:16px" onclick="shareWeek('${s}')">📤 WhatsApp pe Report Bhejo</button>`
+  :`<div class="empty"><div class="big">🧾</div>Is hafte me abhi koi attendance nahi hai.<br>Workers tab se P/A lagao, report apne aap banega.</div>`}
+  </div>`;
+  $('reportDetail').scrollIntoView({behavior:'smooth'});
+}
+function shareWeek(s){
+  const wd=weekData(s);const end=new Date(wd.start);end.setDate(end.getDate()+6);
+  let text=`*Mansuri Construction — Weekly Report*\n${fmt(wd.start)} – ${fmt(end)} (Thursday–Wednesday)\n\n`;
+  wd.rows.forEach(r=>{text+=`${r.worker.name}: ${r.present} din present = ${inr(r.amount)}\n`});
+  text+=`\n*Total Balance: ${inr(wd.grand)}*`;
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
+function exportData(){
+  const a=document.createElement('a');
+  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(db,null,2));
+  a.download='mansuri-construction-backup-'+todayStr()+'.json';a.click();toast('Backup download ho gaya ✓');
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.workers||!d.projects||!d.attendance)throw 0;db=d;save();render();toast('Backup wapas aa gaya ✓')}catch(_){toast('Ye backup file sahi nahi hai')}};
+  r.readAsText(f);
+}
+render();
+</script>
+</body>
+</html>
