@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>WorkerBook — Workers Attendance App</title>
 <meta name="description" content="WorkerBook: roz ki worker attendance, projects aur Thursday-Wednesday weekly report.">
-<meta name="theme-color" content="#0a6cff"><link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0a6cff"><link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="logo.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;color:#0b1b33;background:radial-gradient(900px 500px at 15% -10%,#bfe0ff,transparent),radial-gradient(800px 500px at 110% 10%,#d8ecff,transparent),linear-gradient(180deg,#f4f9ff,#eaf3ff);min-height:100vh}
 button,input,select,textarea{font:inherit}.glass{background:rgba(255,255,255,.62);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.85);box-shadow:0 12px 36px rgba(10,80,180,.13);border-radius:24px}
@@ -15,11 +15,11 @@ label{font-size:13px;font-weight:700;color:#405a78;display:block;margin:14px 0 6
 #auth{max-width:460px;margin:0 auto;padding:28px 18px 40px}.hero{text-align:center;padding:26px 10px 8px}.hero .logo{margin:0 auto;width:76px;height:76px;border-radius:24px;font-size:32px}
 h1{font-size:34px;letter-spacing:-.8px;margin:16px 0 6px}h2{letter-spacing:-.4px}.card{padding:22px;margin-top:18px}
 .seg{display:flex;background:#e3eefb;border-radius:14px;padding:4px}.seg button{flex:1;border:0;background:transparent;padding:11px;border-radius:11px;font-weight:800;color:#51708f;cursor:pointer}.seg button.on{background:#fff;color:#0757c9;box-shadow:0 3px 10px rgba(0,60,140,.12)}
-.otp{display:flex;gap:8px}.otp input{text-align:center;font-size:22px;font-weight:800;padding:13px 0}
 /* APP LAYOUT */
 #app{display:none;min-height:100vh}.shell{display:flex;max-width:1280px;margin:0 auto}
 aside{display:none}
 main{flex:1;padding:16px 16px 110px;max-width:860px;margin:0 auto;width:100%}
+.confirmbar{display:none;background:#fff4d6;border:1px solid #f2c94c;color:#6b4e00;border-radius:18px;padding:14px 16px;margin-bottom:14px;font-size:15px;line-height:1.45}.confirmbar b{display:block;font-size:16px}.confirmbar .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.confirmbar button{border:0;border-radius:999px;padding:9px 14px;font-weight:700;background:#f2c94c;color:#4a3500;cursor:pointer}.confirmbar button.alt{background:#fff;border:1px solid #e3b93e}
 .topbar{position:sticky;top:12px;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 16px;margin-bottom:18px}
 .topbar .logo{width:44px;height:44px;border-radius:50%;font-size:18px}.topbar b{font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iconbtn{border:0;background:rgba(255,255,255,.85);width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer}
@@ -64,21 +64,14 @@ button:disabled{opacity:.55}
    <label>Email</label><input id="loginId" type="email" placeholder="you@company.com" autocomplete="email">
    <label>Password</label><input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password">
    <div style="height:18px"></div><button class="btn" id="loginBtn" onclick="doLogin()">Login</button>
-   <div style="height:10px"></div><button class="btn2" onclick="sendOtpLogin()">Email OTP se Login karo</button>
+   <div style="height:10px"></div><button class="btn2" onclick="sendEmailLinkLogin()">Email link se Login karo</button>
   </div>
   <div id="signupForm" style="display:none">
    <label>Email *</label><input id="suEmail" type="email" placeholder="you@company.com" autocomplete="email">
    <label>Mobile Number *</label><input id="suMobile" placeholder="98XXXXXXXX" inputmode="tel" autocomplete="tel">
    <label>Password banao *</label><input id="suPass" type="password" placeholder="Kam se kam 6 characters" autocomplete="new-password">
-   <div style="height:18px"></div><button class="btn" id="signupBtn" onclick="doSignup()">Account Banao, OTP Bhejo</button>
-   <p class="muted">Email pe 6 digit OTP aayega. Phone OTP baad me aayega.</p>
-  </div>
-  <div id="otpForm" style="display:none">
-   <h2>OTP daalo</h2><p class="muted" id="otpHint">Email pe bheja gaya 6 digit code daalo.</p>
-   <div class="otp" id="otpBoxes"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"></div>
-   <div style="height:18px"></div><button class="btn" id="otpBtn" onclick="verifyOtp()">Verify OTP</button>
-   <div style="height:10px"></div><button class="btn2" onclick="resendOtp()">OTP dobara bhejo</button>
-   <div style="height:10px"></div><button class="btn2" onclick="backAuth()">Wapas</button>
+   <div style="height:18px"></div><button class="btn" id="signupBtn" onclick="doSignup()">Account Banao</button>
+   <p class="muted">Account turant khul jayega. Email pe ek confirm link bhi bhejenge, Gmail me jaake uspe click kar dena.</p>
   </div>
   <div id="bizForm" style="display:none">
    <h2>Apna Business Setup karo</h2>
@@ -102,6 +95,7 @@ button:disabled{opacity:.55}
   <div style="flex:1"></div><button class="nav" onclick="logout()">↩ Logout</button>
  </aside>
  <main>
+  <div class="confirmbar" id="confirmBar"><b>Email confirm nahi hua hai.</b>Gmail me jaake confirm email pe click karo.<div class="row"><button onclick="resendConfirm(this)">Confirm email dobara bhejo</button><button class="alt" onclick="checkConfirmed(this)">Confirm kar diya, check karo</button></div></div>
   <div class="topbar glass"><div class="logo" id="topLogo"><img src="logo.png" alt=""></div><b id="topBiz">WorkerBook</b><button class="iconbtn" onclick="menuSheet()">☰</button></div>
   <div id="screen"><p class="muted">Loading…</p></div>
  </main>
@@ -127,7 +121,8 @@ function addD(d,n){let x=new Date(d);x.setDate(x.getDate()+n);return x}
 const dstr=d=>new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
 let sb=null,user=null,profile=null,company=null;
 let DB={workers:[],projects:[],att:{}};
-let cur='workers',curDate=iso(today),otpMode='login',otpEmail='';
+let cur='workers',curDate=iso(today);
+const WB_HASH=location.hash||'';const WB_FROM_EMAIL_LINK=/access_token=|type=(magiclink|signup|recovery)/.test(WB_HASH);
 function toast(m){let t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
 function authMsg(err,ok){let e=$('#authErr'),o=$('#authOk');e.style.display=err?'block':'none';e.textContent=err||'';o.style.display=ok?'block':'none';o.textContent=ok||''}
 function busy(id,on,label){let b=$(id);if(!b)return;b.disabled=on;if(label)b.textContent=label}
@@ -138,12 +133,15 @@ async function init(){
   const cfg=await (await fetch('/api/config')).json();
   if(!cfg.supabaseUrl||!cfg.supabaseAnonKey){authMsg('App config load nahi hua. Thodi der baad try karo.');return}
   sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+  if(WB_FROM_EMAIL_LINK){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
   const {data}=await sb.auth.getSession();
   if(data.session){user=data.session.user;await afterAuth()}
   sb.auth.onAuthStateChange(async(_e,session)=>{if(session&&!user){user=session.user;await afterAuth()}});
  }catch(e){authMsg('Connection problem: '+e.message)}
 }
 async function afterAuth(){
+ if(WB_FROM_EMAIL_LINK)await markEmailConfirmed();
+ renderConfirmBar();
  const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
  if(error){authMsg(error.message);return}
  if(!p){showBiz();return}
@@ -163,32 +161,63 @@ async function loadData(){
  (a.data||[]).forEach(x=>{DB.att[x.day]=DB.att[x.day]||{};DB.att[x.day][x.worker_id]={s:x.status,p:x.project_id,amt:x.amount_snapshot!=null?Number(x.amount_snapshot):null}});
 }
 function showBiz(){
- ['loginForm','signupForm','otpForm'].forEach(id=>$('#'+id).style.display='none');
+ ['loginForm','signupForm'].forEach(id=>$('#'+id).style.display='none');
  $('#bizForm').style.display='block';
  let m=localStorage.getItem('wb_mobile');if(m)$('#bizMobile').value=m;
  authMsg('','Login ho gaya. Ab business setup pura karo.');
 }
 
 /* AUTH */
-function authTab(t){authMsg('','');$('#tabLogin').classList.toggle('on',t==='login');$('#tabSignup').classList.toggle('on',t==='signup');$('#loginForm').style.display=t==='login'?'block':'none';$('#signupForm').style.display=t==='signup'?'block':'none';$('#otpForm').style.display='none';$('#bizForm').style.display='none'}
-function showOtp(mode,email){
- otpMode=mode;otpEmail=email;
- ['loginForm','signupForm','bizForm'].forEach(id=>$('#'+id).style.display='none');
- $('#otpForm').style.display='block';
- $('#otpHint').textContent=email+' pe bheja gaya 6 digit code daalo. Spam folder bhi check kar lena.';
- document.querySelectorAll('#otpBoxes input').forEach(b=>b.value='');
- document.querySelector('#otpBoxes input').focus();
+function authTab(t){authMsg('','');$('#tabLogin').classList.toggle('on',t==='login');$('#tabSignup').classList.toggle('on',t==='signup');$('#loginForm').style.display=t==='login'?'block':'none';$('#signupForm').style.display=t==='signup'?'block':'none';$('#bizForm').style.display='none'}
+function pendingKey(){return user?'wb_email_pending_'+user.id:''}
+function isEmailPending(){
+ if(!user)return false;
+ if(user.user_metadata&&user.user_metadata.wb_email_pending===false)return false;
+ if(user.user_metadata&&user.user_metadata.wb_email_pending===true)return true;
+ return localStorage.getItem(pendingKey())==='1';
 }
-function backAuth(){authTab(otpMode==='signup'?'signup':'login')}
+function setEmailPending(on){
+ if(!user)return;
+ if(on)localStorage.setItem(pendingKey(),'1');else localStorage.removeItem(pendingKey());
+ renderConfirmBar();
+}
+function renderConfirmBar(){let b=$('#confirmBar');if(b)b.style.display=isEmailPending()?'block':'none'}
+async function markEmailConfirmed(){
+ if(!user)return;
+ try{await sb.auth.updateUser({data:{wb_email_pending:false}})}catch(e){}
+ if(user.user_metadata)user.user_metadata.wb_email_pending=false;
+ setEmailPending(false);
+}
+async function sendConfirmEmail(email){
+ const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+'/'}});
+ return error;
+}
+async function resendConfirm(btn){
+ if(!user||!user.email)return;
+ if(btn){btn.disabled=true;btn.textContent='Bhej raha hai…'}
+ const error=await sendConfirmEmail(user.email);
+ if(btn){btn.disabled=false;btn.textContent='Confirm email dobara bhejo'}
+ toast(error?('Email nahi gaya: '+error.message):'Confirm email dobara bhej diya hai. Gmail check karo.');
+}
+async function checkConfirmed(btn){
+ if(btn){btn.disabled=true;btn.textContent='Check ho raha hai…'}
+ const {data,error}=await sb.auth.getUser();
+ if(btn){btn.disabled=false;btn.textContent='Confirm kar diya, check karo'}
+ if(error){toast('Check nahi ho paya: '+error.message);return}
+ if(data.user){user=data.user}
+ if(user.user_metadata&&user.user_metadata.wb_email_pending===false){setEmailPending(false);toast('Email confirm ho gaya hai.');return}
+ toast('Abhi confirm nahi dikha. Gmail me confirm email pe click karke wapas aao.');
+}
 async function doSignup(){
  const email=$('#suEmail').value.trim(),mob=$('#suMobile').value.trim(),pass=$('#suPass').value;
  if(!email||!mob||pass.length<6)return authMsg('Email, mobile aur kam se kam 6 character ka password daalo.');
- localStorage.setItem('wb_mobile',mob);busy('#signupBtn',true,'OTP bhej raha hai…');
- const {data,error}=await sb.auth.signUp({email,password:pass});
- busy('#signupBtn',false,'Account Banao, OTP Bhejo');
+ localStorage.setItem('wb_mobile',mob);busy('#signupBtn',true,'Account ban raha hai…');
+ const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{wb_email_pending:true},emailRedirectTo:location.origin+'/'}});
+ busy('#signupBtn',false,'Account Banao');
  if(error)return authMsg(error.message);
- if(data.session){user=data.session.user;await afterAuth();return}
- authMsg('','OTP email pe bhej diya hai.');showOtp('signup',email);
+ if(data.session){user=data.session.user;setEmailPending(true);sendConfirmEmail(email);authMsg('','Account khul gaya hai. Gmail me confirm email pe click kar dena.');await afterAuth();return}
+ if(data.user){user=data.user;setEmailPending(true)}
+ authMsg('Account ban gaya hai, lekin session nahi mila. Login karke dekho, aur Gmail me confirm email pe click karo.');
 }
 async function doLogin(){
  const email=$('#loginId').value.trim(),pass=$('#loginPass').value;
@@ -196,29 +225,15 @@ async function doLogin(){
  busy('#loginBtn',true,'Login ho raha hai…');
  const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
  busy('#loginBtn',false,'Login');
- if(error)return authMsg(error.message.includes('confirm')?'Pehle email OTP se account confirm karo. OTP login try karo.':error.message);
+ if(error)return authMsg(error.message);
  user=data.user;await afterAuth();
 }
-async function sendOtpLogin(){
+async function sendEmailLinkLogin(){
  const email=$('#loginId').value.trim();
- if(!email)return authMsg('Pehle email daalo, phir OTP bhejenge.');
- const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+ if(!email)return authMsg('Pehle email daalo, phir login link bhejenge.');
+ const error=await sendConfirmEmail(email);
  if(error)return authMsg(error.message);
- authMsg('','OTP email pe bhej diya hai.');showOtp('login',email);
-}
-async function resendOtp(){
- if(otpMode==='signup'){const {error}=await sb.auth.resend({type:'signup',email:otpEmail});if(error)return authMsg(error.message)}
- else{const {error}=await sb.auth.signInWithOtp({email:otpEmail,options:{shouldCreateUser:false}});if(error)return authMsg(error.message)}
- authMsg('','OTP dobara bhej diya hai.');
-}
-async function verifyOtp(){
- const code=[...document.querySelectorAll('#otpBoxes input')].map(b=>b.value).join('');
- if(code.length<6)return authMsg('6 digit OTP daalo.');
- busy('#otpBtn',true,'Verify ho raha hai…');
- const {data,error}=await sb.auth.verifyOtp({email:otpEmail,token:code,type:otpMode==='signup'?'signup':'email'});
- busy('#otpBtn',false,'Verify OTP');
- if(error)return authMsg(error.message);
- user=data.user;authMsg('','');await afterAuth();
+ authMsg('','Login link email pe bhej diya hai. Gmail me jaake uspe click karo.');
 }
 function fileToDataUrl(file,max=256){return new Promise(res=>{if(!file)return res('');let img=new Image();img.onload=()=>{let c=document.createElement('canvas');let s=Math.min(1,max/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.82))};img.onerror=()=>res('');img.src=URL.createObjectURL(file)})}
 async function finishSetup(){
@@ -236,6 +251,7 @@ function enterApp(){
  $('#topBiz').textContent=company.name;$('#sideBiz').textContent=company.name;
  $('#sidePlan').textContent=(company.plan==='paid'?'Paid':'Free')+' Plan';
  if(company.logo_url)$('#topLogo').innerHTML=`<img src="${company.logo_url}" alt="">`;
+ renderConfirmBar();
  go('workers');
 }
 async function logout(){await sb.auth.signOut();user=null;profile=null;company=null;$('#app').style.display='none';$('#auth').style.display='';authTab('login');closeSheet()}
@@ -399,7 +415,7 @@ function menuSheet(){
 function openSheet(h){$('#sheet').innerHTML=h;$('#sheetWrap').style.display='flex'}
 function closeSheet(){$('#sheetWrap').style.display='none'}
 document.addEventListener('input',e=>{
- if(e.target.parentElement&&e.target.parentElement.id==='otpBoxes'&&e.target.value){
+ if(false){
   let n=e.target.nextElementSibling;if(n)n.focus();
  }
 });
